@@ -2,7 +2,7 @@ name: Fruta Pages
 on:
   push:
     branches: [main]
-    paths: [index.html, .github/workflows/fruta-pages.yml]
+    paths: [index.html, "fruit-icon-*.png", .github/workflows/fruta-pages.yml]
   workflow_dispatch:
 permissions: {}
 concurrency:
@@ -29,7 +29,7 @@ jobs:
           test -s index.html
           test ! -L index.html
           mkdir public
-          cp index.html public/
+          cp index.html fruit-icon-*.png public/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
