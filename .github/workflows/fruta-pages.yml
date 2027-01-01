@@ -30,6 +30,28 @@ jobs:
           test ! -L index.html
           mkdir public
           cp index.html fruit-icon-*.png public/
+          python3 - <<'PY'
+          """GitHub Pages only. Standalone HTML and Android remain offline."""
+          import base64
+          import hashlib
+          from pathlib import Path
+          import re
+          
+          root = Path('public')
+          page = root / 'index.html'
+          html = page.read_text()
+          def extract(match):
+              raw = base64.b64decode(match[2], validate=True)
+              name = 'score-' + match[1] + '-' + hashlib.sha256(raw).hexdigest()[:12] + '.mp3'
+              (root / name).write_bytes(raw)
+              return match[0].replace('data:audio/mpeg;base64,' + match[2], './' + name)
+          
+          html, count = re.subn(r'id="sound-score-([a-z]+)">data:audio/mpeg;base64,([A-Za-z0-9+/=]+)</script>', extract, html)
+          if not count:
+              raise ValueError('Missing soundtrack')
+          page.write_text(html)
+          print('Music tracks:', count)
+          PY
       - uses: actions/upload-pages-artifact@v4
         with:
           path: public
