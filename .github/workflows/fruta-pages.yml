@@ -40,6 +40,28 @@ jobs:
           root = Path('public')
           page = root / 'index.html'
           html = page.read_text()
+          # Apply only to the 0.85.0 bundle. Later standalone bundles pass through.
+          if 'name="game-version" content="0.85.0 (103)"' in html:
+              html = html.replace('0.85.0 (103)', '0.86.0 (104)').replace('fruit-icon-103.png', 'fruit-icon-104.png')
+              html = html.replace('body{margin:0;height:100vh;height:100dvh;background:#154599;color:#fff4d6;display:grid;place-items:center;font-family:Manrope,"Trebuchet MS",sans-serif;font-weight:800;font-synthesis:none;overflow:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}', '''html{height:100%;overflow:hidden;background:#183442;overscroll-behavior:none;
+           --safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+          html:has(#shade:not([hidden]):not(.trying)){background:#12285a}
+          body{margin:0;position:fixed;inset:0;background:#154599;color:#fff4d6;display:grid;place-items:center;font-family:Manrope,"Trebuchet MS",sans-serif;font-weight:800;font-synthesis:none;overflow:hidden;padding:0 env(safe-area-inset-right,0px) var(--banner-space,0px) env(safe-area-inset-left,0px)}''', 1)
+              html = html.replace('body{padding-bottom:calc(env(safe-area-inset-bottom) + var(--banner-space,0px));grid-template-rows:minmax(0,1fr)}', '''body{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+          /* In standalone WebKit the dynamic viewport may exclude the status bar.
+             Let the background fill the window and inset only interactive content. */
+          main,#shade:not([hidden]){padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
+          header{margin-top:calc(0px - var(--safe-top));padding-top:var(--safe-top)}
+          header:before{background:linear-gradient(#001e2eb8, #001e2e87 var(--safe-top),transparent calc(var(--safe-top) + 37%))}
+          #shade:not([hidden]){grid-template-rows:minmax(0,1fr)}
+          @media(max-aspect-ratio:2/3){body main{width:100%}}
+          @media(display-mode:standalone),(display-mode:fullscreen){body{min-height:100vh;min-height:100lvh}}''', 1)
+              html = html.replace('body{background:linear-gradient(#153940,#183442)}', '''body{background:linear-gradient(#153940,#183442)}
+          body:has(#shade:not([hidden]):not(.trying)){background:linear-gradient(#112957,#12285a)}''', 1)
+              html = html.replace('.lightMode .weather{display:none}', '''.lightMode .weather,main.still .weather{display:none}''', 1)
+              if hashlib.sha256(html.encode()).hexdigest() != 'a8ea0b7ea54be2fafb9d33de19b7c68edb7f76398d11280aa5ec70392635d1ed':
+                  raise ValueError('Unexpected Fruta 0.86.0 bundle')
+              (root / 'fruit-icon-104.png').write_bytes((root / 'fruit-icon-103.png').read_bytes())
           def extract(match):
               raw = base64.b64decode(match[2], validate=True)
               name = 'score-' + match[1] + '-' + hashlib.sha256(raw).hexdigest()[:12] + '.mp3'
